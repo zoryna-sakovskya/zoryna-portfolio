@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZORYNA — AI Art</title>
+<style>
+  :root {
+    --olive: #6b6b3a;
+    --olive-light: #8a8a52;
+    --violet: #2e1f3d;
+    --violet-light: #4a3360;
+    --chocolate: #3d2b1f;
+    --gold: #d4af6a;
+    --cream: #f3ecdf;
+    --text-light: #f3ecdf;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: linear-gradient(135deg, var(--violet) 0%, var(--chocolate) 100%);
+    color: var(--text-light);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: rgba(46, 31, 61, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(212, 175, 106, 0.25);
+    padding: 16px 0;
+  }
+
+  .nav-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 24px;
+  }
+
+  .logo {
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    font-weight: bold;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: inherit;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+  }
+
+  .nav-links button {
+    background: none;
+    border: none;
+    color: var(--cream);
+    font-family: inherit;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    padding: 6px 4px;
+    position: relative;
+    transition: color 0.3s;
+    white-space: nowrap;
+  }
+
+  .nav-links button::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0%;
+    height: 1px;
+    background: var(--gold);
+    transition: width 0.3s;
+  }
+
+  .nav-links button:hover,
+  .nav-links button.active {
+    color: var(--gold);
+  }
+
+  .nav-links button:hover::after,
+  .nav-links button.active::after {
+    width: 100%;
+  }
+
+  .nav-burger {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--gold);
+    font-size: 26px;
+    cursor: pointer;
+  }
+
+  /* SECTIONS */
+  .page {
+    display: none;
+    min-height: 100vh;
+    padding: 120px 24px 80px;
+    animation: fadeIn 0.6s ease;
+  }
+
+  .page.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* HOME */
+  .hero {
+    text-align: center;
+    padding: 40px 0 80px;
+  }
+
+  .hero-logo {
+    font-size: 56px;
+    letter-spacing: 10px;
+    color: var(--gold);
+    font-weight: bold;
+    margin-bottom: 12px;
+    text-shadow: 0 0 30px rgba(212, 175, 106, 0.4);
+  }
+
+  /* Big heading style: thin gold rule above/below */
+  .big-heading {
+    display: inline-block;
+    padding: 14px 0;
+    border-top: 1px solid var(--gold);
+    border-bottom: 1px solid var(--gold);
+  }
+
+  .hero-tagline {
+    font-size: 19px;
+    font-style: italic;
+    color: var(--cream);
+    opacity: 0.85;
+    margin-bottom: 30px;
+  }
+
+  .hero-intro {
+    max-width: 620px;
+    margin: 0 auto;
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--cream);
+    opacity: 0.8;
+  }
+
+  .divider {
+    width: 80px;
+    height: 1px;
+    background: var(--gold);
+    margin: 36px auto;
+    opacity: 0.6;
+  }
+
+  .series-preview {
+    display: none;
+  }
+
+  .preview-card {
+    background: linear-gradient(160deg, rgba(212,175,106,0.08), rgba(107,107,58,0.12));
+    border: 1px solid rgba(212, 175, 106, 0.25);
+    border-radius: 6px;
+    padding: 36px 28px;
+    cursor: pointer;
+    transition: transform 0.35s, box-shadow 0.35s, border-color 0.35s;
+    text-align: center;
+  }
+
+  .preview-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--gold);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+  }
+
+  .preview-card .icon {
+    font-size: 42px;
+    margin-bottom: 16px;
+  }
+
+  .preview-card h3 {
+    color: var(--gold);
+    font-size: 21px;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+
+  .preview-card p {
+    font-size: 14px;
+    color: var(--cream);
+    opacity: 0.75;
+    line-height: 1.6;
+  }
+
+  .more-note {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 13px;
+    color: var(--cream);
+    opacity: 0.55;
+    font-style: italic;
+  }
+
+  .cta-block {
+    text-align: center;
+    margin-top: 70px;
+    padding: 40px;
+    border: 1px solid rgba(212, 175, 106, 0.2);
+    border-radius: 6px;
+    background: rgba(0,0,0,0.15);
+  }
+
+  .cta-block h4 {
+    color: var(--gold);
+    font-size: 20px;
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+  }
+
+  .social-row {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+
+  .social-pill {
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 8px 18px;
+    border-radius: 30px;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    text-decoration: none;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .social-pill:hover {
+    background: var(--gold);
+    color: var(--violet);
+  }
+
+  /* ABOUT PAGE */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 50px;
+    align-items: start;
+  }
+
+  .about-photo-wrap {
+    text-align: center;
+  }
+
+  .photo-placeholder {
+    width: 100%;
+    aspect-ratio: 4/5;
+    border-radius: 6px;
+    background: linear-gradient(155deg, var(--olive), var(--violet-light));
+    border: 1px solid rgba(212, 175, 106, 0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Replace this div's content with: <img src="images/your-photo.jpg" alt="Зоряна"> */
+  .photo-placeholder .ph-icon { font-size: 48px; opacity: 0.8; }
+  .photo-placeholder .ph-text {
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--cream);
+    opacity: 0.65;
+    font-family: 'Helvetica', sans-serif;
+    text-align: center;
+    padding: 0 20px;
+  }
+
+  .about-name {
+    margin-top: 18px;
+    color: var(--gold);
+    font-size: 22px;
+    letter-spacing: 1px;
+  }
+
+  .about-role {
+    font-size: 13px;
+    color: var(--cream);
+    opacity: 0.65;
+    font-style: italic;
+    margin-top: 4px;
+  }
+
+  .about-text h2 {
+    color: var(--gold);
+    font-size: 34px;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+  }
+
+  .about-text p {
+    font-size: 15.5px;
+    line-height: 1.85;
+    color: var(--cream);
+    opacity: 0.85;
+    margin-bottom: 18px;
+  }
+
+  .about-text p[contenteditable="true"]:focus {
+    outline: 1px dashed rgba(212, 175, 106, 0.5);
+    opacity: 1;
+  }
+
+  .edit-hint {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--gold);
+    opacity: 0.6;
+    font-family: 'Helvetica', sans-serif;
+    letter-spacing: 0.5px;
+  }
+
+  /* SKILLS */
+  .skills-section {
+    margin-top: 70px;
+  }
+
+  .skills-section h3 {
+    text-align: center;
+    color: var(--gold);
+    font-size: 26px;
+    letter-spacing: 1px;
+    margin-bottom: 36px;
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 22px;
+  }
+
+  .skill-col {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(212, 175, 106, 0.2);
+    border-radius: 6px;
+    padding: 26px 20px;
+    text-align: center;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+
+  .skill-col:hover {
+    transform: translateY(-5px);
+    border-color: var(--gold);
+  }
+
+  .skill-col .skill-icon {
+    font-size: 32px;
+    margin-bottom: 14px;
+  }
+
+  .skill-col .skill-title {
+    color: var(--gold);
+    font-size: 15px;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .skill-col .skill-desc {
+    font-size: 12.5px;
+    color: var(--cream);
+    opacity: 0.65;
+    line-height: 1.5;
+  }
+
+  /* PROCESS */
+  .process-section {
+    margin-top: 80px;
+  }
+
+  .process-section h3 {
+    text-align: center;
+    color: var(--gold);
+    font-size: 26px;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  .process-sub {
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--cream);
+    opacity: 0.6;
+    margin-bottom: 40px;
+    font-style: italic;
+  }
+
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 26px;
+  }
+
+  .process-step {
+    position: relative;
+    padding: 24px 20px;
+    border-left: 2px solid var(--gold);
+    background: rgba(0,0,0,0.12);
+    border-radius: 0 6px 6px 0;
+  }
+
+  .process-step .step-num {
+    color: var(--gold);
+    font-size: 13px;
+    letter-spacing: 2px;
+    opacity: 0.7;
+    margin-bottom: 8px;
+  }
+
+  .process-step .step-title {
+    color: var(--cream);
+    font-size: 16px;
+    margin-bottom: 8px;
+    letter-spacing: 0.3px;
+  }
+
+  .process-step .step-desc {
+    font-size: 13px;
+    color: var(--cream);
+    opacity: 0.65;
+    line-height: 1.6;
+  }
+
+  .editable-note {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 12px;
+    color: var(--gold);
+    opacity: 0.55;
+    font-style: italic;
+  }
+
+  /* PRICING */
+  .pricing-section {
+    margin-top: 80px;
+  }
+
+  .pricing-section h3 {
+    text-align: center;
+    color: var(--gold);
+    font-size: 26px;
+    letter-spacing: 1px;
+    margin-bottom: 30px;
+  }
+
+  .pricing-card {
+    max-width: 560px;
+    margin: 0 auto;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(212, 175, 106, 0.25);
+    border-radius: 6px;
+    padding: 30px 36px;
+    text-align: center;
+  }
+
+  .pricing-card p {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--cream);
+    opacity: 0.85;
+  }
+
+  /* WORKS TABS */
+  .works-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 50px;
+    flex-wrap: wrap;
+  }
+
+  .work-tab-btn {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(212, 175, 106, 0.3);
+    color: var(--cream);
+    padding: 12px 28px;
+    border-radius: 30px;
+    font-family: inherit;
+    font-size: 14px;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .work-tab-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .work-tab-btn.active {
+    background: var(--gold);
+    color: var(--violet);
+    border-color: var(--gold);
+    font-weight: bold;
+  }
+
+  .work-set {
+    display: none;
+  }
+
+  .work-set.active {
+    display: block;
+    animation: fadeIn 0.5s ease;
+  }
+
+  /* SERIES PAGES */
+  .series-header {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+
+  .series-header h2 {
+    font-size: 38px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+
+  .series-header p {
+    max-width: 680px;
+    margin: 0 auto;
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--cream);
+    opacity: 0.8;
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 24px;
+    margin-top: 40px;
+  }
+
+  .char-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(212, 175, 106, 0.2);
+    border-radius: 6px;
+    overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+
+  .char-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--gold);
+  }
+
+  .char-placeholder {
+    height: 220px;
+    background: linear-gradient(145deg, var(--olive), var(--violet-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 50px;
+    position: relative;
+  }
+
+  .char-placeholder::after {
+    content: 'Замінити фото';
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    font-size: 10px;
+    background: rgba(0,0,0,0.4);
+    padding: 3px 8px;
+    border-radius: 10px;
+    letter-spacing: 0.5px;
+    font-family: sans-serif;
+  }
+
+  .char-info {
+    padding: 16px;
+    text-align: center;
+  }
+
+  .char-info .name {
+    color: var(--gold);
+    font-size: 17px;
+    margin-bottom: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  .char-info .role {
+    font-size: 13px;
+    color: var(--cream);
+    opacity: 0.7;
+    font-style: italic;
+  }
+
+  .more-soon {
+    text-align: center;
+    margin-top: 50px;
+    padding: 30px;
+    border: 1px dashed rgba(212, 175, 106, 0.3);
+    border-radius: 6px;
+    color: var(--cream);
+    opacity: 0.5;
+    font-size: 13px;
+    font-style: italic;
+  }
+
+  /* CONTACTS */
+  .contact-wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .contact-wrap h2 {
+    color: var(--gold);
+    font-size: 34px;
+    margin-bottom: 18px;
+    letter-spacing: 2px;
+  }
+
+  .contact-wrap > p {
+    color: var(--cream);
+    opacity: 0.8;
+    line-height: 1.7;
+    margin-bottom: 36px;
+  }
+
+  .contact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .contact-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 22px;
+    border: 1px solid rgba(212, 175, 106, 0.25);
+    border-radius: 6px;
+    background: rgba(255,255,255,0.03);
+    text-decoration: none;
+    color: var(--cream);
+    transition: border-color 0.3s, background 0.3s;
+  }
+
+  .contact-item:hover {
+    border-color: var(--gold);
+    background: rgba(212, 175, 106, 0.08);
+  }
+
+  .contact-item .platform {
+    color: var(--gold);
+    font-weight: bold;
+    letter-spacing: 0.5px;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 12px;
+    color: var(--cream);
+    opacity: 0.5;
+    border-top: 1px solid rgba(212,175,106,0.15);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .about-grid { grid-template-columns: 1fr; }
+    .about-photo-wrap { max-width: 280px; margin: 0 auto; }
+  }
+
+  @media (max-width: 720px) {
+    .nav-links {
+      position: fixed;
+      top: 64px;
+      right: -100%;
+      flex-direction: column;
+      background: rgba(46, 31, 61, 0.98);
+      width: 230px;
+      height: 100vh;
+      padding: 30px 24px;
+      gap: 22px;
+      transition: right 0.35s;
+      border-left: 1px solid rgba(212,175,106,0.2);
+      overflow-y: auto;
+    }
+    .nav-links.open { right: 0; }
+    .nav-burger { display: block; }
+    .series-preview { grid-template-columns: 1fr; }
+    .hero-logo { font-size: 40px; letter-spacing: 6px; }
+    .series-header h2 { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <button class="logo" onclick="showPage('home')">ZORYNA</button>
+    <ul class="nav-links" id="navLinks">
+      <li><button onclick="showPage('home')" data-page="home">Головна</button></li>
+      <li><button onclick="showPage('about')" data-page="about">Про мене</button></li>
+      <li><button onclick="showPage('works')" data-page="works">Роботи</button></li>
+      <li><button onclick="showPage('contacts')" data-page="contacts">Контакти</button></li>
+    </ul>
+    <button class="nav-burger" id="burgerBtn" onclick="toggleMenu()">☰</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<section class="page active" id="home">
+  <div class="container">
+    <div class="hero">
+      <div class="hero-logo big-heading">ZORYNA</div>
+      <div class="hero-tagline">магічний світ, де живуть твої бажання</div>
+      <div class="divider"></div>
+      <p class="hero-intro">
+        Я створюю AI-арт — від характерних персонажів до атмосферних світів,
+        поєднуючи сторітелінг, дизайн і технології. Завітай у розділ «Роботи»,
+        щоб познайомитись з моїми серіями ближче.
+      </p>
+    </div>
+
+    <div class="more-note">портфоліо постійно оновлюється — нові серії додаються регулярно</div>
+
+    <div class="cta-block">
+      <h4>Співпраця з брендами</h4>
+      <p style="opacity:0.8; font-size:14px;">Відкрита до комерційних проєктів, кастомних персонажів та брендингу.</p>
+      <div class="social-row">
+        <a class="social-pill" href="#" onclick="showPage('contacts'); return false;">Instagram</a>
+        <a class="social-pill" href="#" onclick="showPage('contacts'); return false;">TikTok</a>
+        <a class="social-pill" href="#" onclick="showPage('contacts'); return false;">Threads</a>
+        <a class="social-pill" href="#" onclick="showPage('contacts'); return false;">Telegram</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="page" id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-photo-wrap">
+        <div class="photo-placeholder" id="aboutPhotoSlot">
+          <img src="images/zoryna-photo.jpg" alt="Зоряна" style="width:100%;height:100%;object-fit:cover;">
+        </div>
+        <div class="about-name">Зоряна</div>
+        <div class="about-role">AI-художниця · ZORYNA</div>
+      </div>
+
+      <div class="about-text">
+        <h2 class="big-heading">Про мене</h2>
+        <p contenteditable="true" id="aboutP1">
+          Привіт! Я Зоряна — автор і художниця, що працює під ім'ям ZORYNA. Я створюю
+          магічні світи й характерних персонажів, поєднуючи естетику, сторітелінг
+          і можливості штучного інтелекту.
+        </p>
+        <p contenteditable="true" id="aboutP2">
+          Мій стиль — театральний і насичений, з увагою до деталей і характеру
+          кожного героя. Я люблю будувати цілі вигадані всесвіти, де кожен персонаж
+          має власну історію та індивідуальність.
+        </p>
+        <p contenteditable="true" id="aboutP3">
+          Працюю з брендами та клієнтами, яким потрібен впізнаваний візуальний образ:
+          ілюстрації, серії персонажів, концепти для соцмереж і кампаній.
+        </p>
+        <div class="edit-hint">✎ Текст можна редагувати прямо тут і скопіювати оновлений варіант собі</div>
+      </div>
+    </div>
+
+    <div class="skills-section">
+      <h3 class="big-heading">Навички</h3>
+      <div class="skills-grid" id="skillsGrid"></div>
+    </div>
+
+    <div class="process-section">
+      <h3 class="big-heading">Як я працюю</h3>
+      <p class="process-sub">що отримує клієнт від співпраці зі мною</p>
+      <div class="process-steps" id="processSteps"></div>
+      <div class="editable-note">✎ Навички та етапи роботи можна редагувати прямо на сторінці — зміни тимчасові, для постійного оновлення копіюй текст собі</div>
+    </div>
+
+    <div class="pricing-section">
+      <h3 class="big-heading">Оплата</h3>
+      <div class="pricing-card">
+        <p contenteditable="true" id="pricingText">Вартість робіт договірна та залежить від складності виконання та обʼєму замовлення.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORKS -->
+<section class="page" id="works">
+  <div class="container">
+    <div class="series-header">
+      <h2 class="big-heading">Роботи</h2>
+      <p>Серії персонажів з мого портфоліо — обери, яку розглянути ближче.</p>
+    </div>
+
+    <div class="works-tabs">
+      <button class="work-tab-btn active" data-set="set1" onclick="showWorkSet('set1')">Хроніки бузкового саду</button>
+      <button class="work-tab-btn" data-set="set2" onclick="showWorkSet('set2')">Птахи музиканти</button>
+    </div>
+
+    <div class="work-set active" id="set1">
+      <div class="series-header">
+        <h2 style="font-size:26px;">Хроніки бузкового саду</h2>
+        <p>
+          Серія антропоморфних персонажів-тварин, кожен із власною професією та характером.
+          Це маленька спільнота зі своєю естетикою та історіями — теплий, казковий світ,
+          де тварини живуть людськими мріями.
+        </p>
+      </div>
+      <div class="gallery" id="gallery1"></div>
+      <div class="more-soon">Серія доповнюється — нові персонажі скоро з'являться тут</div>
+    </div>
+
+    <div class="work-set" id="set2">
+      <div class="series-header">
+        <h2 style="font-size:26px;">Птахи музиканти</h2>
+        <p>
+          Пташиний оркестр у театральній, золотій візуальній естетиці. Одинадцять персонажів-музикантів,
+          кожен зі своїм інструментом — серія, що поєднує музику, драматизм і магію AI-арту.
+        </p>
+      </div>
+      <div class="gallery" id="gallery2"></div>
+      <div class="more-soon">Серія доповнюється — нові персонажі скоро з'являться тут</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTS -->
+<section class="page" id="contacts">
+  <div class="container">
+    <div class="contact-wrap">
+      <h2 class="big-heading">Контакти</h2>
+      <p>
+        Якщо ти представляєш бренд або просто хочеш створити щось магічне разом —
+        напиши мені в будь-якому з каналів нижче.
+      </p>
+      <div class="contact-list">
+        <a class="contact-item" href="https://www.instagram.com/zorynazzz" target="_blank">
+          <span class="platform">Instagram</span><span>@zorynazzz</span>
+        </a>
+        <a class="contact-item" href="https://tiktok.com/@zoryna_sakovskya" target="_blank">
+          <span class="platform">TikTok</span><span>@zoryna_sakovskya</span>
+        </a>
+        <a class="contact-item" href="https://www.threads.com/@zorynazzz" target="_blank">
+          <span class="platform">Threads</span><span>@zorynazzz</span>
+        </a>
+        <a class="contact-item" href="https://t.me/zoryna_sakovskya" target="_blank">
+          <span class="platform">Telegram</span><span>@zoryna_sakovskya</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>© 2026 ZORYNA — AI Art Studio. Усі права захищено.</footer>
+
+<script>
+  const series1 = [
+    { name: "Корова", role: "ШІ-крійтор" },
+    { name: "Кінь", role: "Садовод" },
+    { name: "Кіт", role: "Модельєр" },
+    { name: "Голубка", role: "Вчителька початкової школи" },
+    { name: "Равлик", role: "Програміст" },
+    { name: "Пес", role: "Ландшафтний дизайнер" },
+    { name: "Пані Мураха", role: "Психолог" },
+    { name: "Лінивець", role: "Уособлення відпочинку" }
+  ];
+
+  const series2 = [
+    { name: "Горобець", role: "Сопілкар" },
+    { name: "Павич", role: "Контрабасист" },
+    { name: "Страусиха", role: "Арфістка" },
+    { name: "Ворон", role: "Скрипаль" },
+    { name: "Лебедиха", role: "Піаністка" },
+    { name: "Лелека", role: "Гітарист" },
+    { name: "Ластівка", role: "Саксофоністка" },
+    { name: "Дятел", role: "Барабанщик" },
+    { name: "Голубиха", role: "Трубачка" },
+    { name: "Попугаїха", role: "Бубоністка" },
+    { name: "Сова", role: "Баяніст" }
+  ];
+
+  const skills = [
+    { icon: "🎨", title: "AI-арт та ілюстрація", desc: "Створення характерних персонажів і атмосферних сцен за допомогою AI-інструментів" },
+    { icon: "🌍", title: "Світобудування", desc: "Розробка цілісних візуальних всесвітів із власною логікою та естетикою" },
+    { icon: "🪄", title: "Дизайн персонажів", desc: "Продумані образи з характером, історією та впізнаваним стилем" },
+    { icon: "🎭", title: "Сторітелінг", desc: "Побудова історії навколо кожного персонажа чи серії" },
+    { icon: "📱", title: "Контент для соцмереж", desc: "Адаптація робіт під Instagram, TikTok, Threads та інші платформи" },
+    { icon: "🤝", title: "Брендинг", desc: "Створення візуального образу для брендів і комерційних проєктів" }
+  ];
+
+  const processSteps = [
+    { num: "01", title: "Бриф і обговорення", desc: "Визначаємо мету, стиль, очікування та технічні деталі проєкту" },
+    { num: "02", title: "Концепція та ескізи", desc: "Пропоную перші ідеї та напрямки, узгоджуємо візуальний напрямок" },
+    { num: "03", title: "Розробка робіт", desc: "Створюю фінальні арти/персонажів у погодженому стилі" },
+    { num: "04", title: "Правки", desc: "Вношу корективи за твоїм фідбеком до фінального результату" },
+    { num: "05", title: "Передача матеріалів", desc: "Готові файли у потрібних форматах для соцмереж, друку чи брендингу" }
+  ];
+
+  function renderGallery(containerId, list, photoMap) {
+    const el = document.getElementById(containerId);
+    el.innerHTML = list.map(c => {
+      const photo = photoMap && photoMap[c.name];
+      const visual = photo
+        ? `<img src="images/${photo}" alt="${c.name}" style="width:100%;height:100%;object-fit:cover;">`
+        : `🎨`;
+      return `
+      <div class="char-card">
+        <div class="char-placeholder">${visual}</div>
+        <div class="char-info">
+          <div class="name">${c.name}</div>
+          <div class="role">${c.role}</div>
+        </div>
+      </div>
+    `;
+    }).join('');
+  }
+
+  const series1Photos = {
+    "Пес": "pes.jpg",
+    "Корова": "korova.jpg",
+    "Кінь": "kin.jpg",
+    "Равлик": "ravlik.jpg",
+    "Пані Мураха": "murakha.jpg",
+    "Кіт": "kit.jpg",
+    "Голубка": "golubka.jpg",
+    "Лінивець": "linivets.jpg"
+  };
+
+  function renderSkills() {
+    const el = document.getElementById('skillsGrid');
+    el.innerHTML = skills.map(s => `
+      <div class="skill-col" contenteditable="true">
+        <div class="skill-icon">${s.icon}</div>
+        <div class="skill-title">${s.title}</div>
+        <div class="skill-desc">${s.desc}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderProcess() {
+    const el = document.getElementById('processSteps');
+    el.innerHTML = processSteps.map(p => `
+      <div class="process-step" contenteditable="true">
+        <div class="step-num">${p.num}</div>
+        <div class="step-title">${p.title}</div>
+        <div class="step-desc">${p.desc}</div>
+      </div>
+    `).join('');
+  }
+
+  renderGallery('gallery1', series1, series1Photos);
+  renderGallery('gallery2', series2);
+  renderSkills();
+  renderProcess();
+
+  function showWorkSet(setId) {
+    document.querySelectorAll('.work-set').forEach(s => s.classList.remove('active'));
+    document.getElementById(setId).classList.add('active');
+    document.querySelectorAll('.work-tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.set === setId);
+    });
+  }
+
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+
+    document.querySelectorAll('.nav-links button').forEach(b => {
+      b.classList.toggle('active', b.dataset.page === id);
+    });
+
+    document.getElementById('navLinks').classList.remove('open');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toggleMenu() {
+    document.getElementById('navLinks').classList.toggle('open');
+  }
+</script>
+
+</body>
+</html>
